@@ -54,25 +54,59 @@ if (!class_exists("My_Gmap")) {
 				dbDelta($sql);
 			}
 		}
+
 		function gmap_uninstall() {
-
+			global $wpdb;
+			$table_site = $wpdb->prefix.'mygmap';
+			if($wpdb->get_var("SHOW TABLES LIKE '$table_site'")==$table_site) {
+				$sql = "DROP TABLE `$table_site`";
+				$wpdb->query($sql);
+			}
 		}
+
 		function init() {
+			if (function_exists('add_options_page')) {
+				add_options_page( "My Gmap", 'My Gmap', 'administrator', __FILE__, array($this,'gmap_admin_page') );
 
+			}
 		}
+
 		function gmap_admin_page() {
-
+			require_once('template.php');
 		}
+
 		function gmap_admin_header() {
-
+			wp_register_style( 'my_gmap_css', plugins_url( 'css/admin-gmap.css', __FILE__ ) );
+			wp_enqueue_style( 'my_gmap_css' );
+			wp_enqueue_script( 'my_gmap_js', plugins_url( 'js/admin-gmap.js', __FILE__ ), array('jquery') );
 		}
+
 		function gmap_front_header() {
 
 		}
+
 		function gmap_shortcode() {
 
 		}
 	}
 }
 
+// Instanciation
+if (class_exists("My_Gmap")) {
+	$gMap = new My_Gmap();
+}
+
+// Si l'instance est créée
+if (isset($gMap)) {
+	// Sur l'activation du plugin action : 'Activer le plugin
+	// exécuter la fonction gmap_install
+	register_activation_hook( __FILE__, array($gMap,'gmap_install') );
+
+	// sur l'action 'Désinstaller le plugin'
+	// exécution de la fonction gmap_uninstall
+	register_deactivation_hook( __FILE__, array($gMap,'gmap_uninstall') );
+
+}
+
 // hooks d'action
+add_action( 'admin_menu', array($gMap,'init') );
