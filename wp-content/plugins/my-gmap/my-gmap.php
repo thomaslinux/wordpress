@@ -31,7 +31,48 @@ You should have received a copy of the GNU General Public License
 along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 */
-if(defined('WP_INSTALLING') && WP_INSTALLING){
-	return;
+
+if (!class_exists("My_Gmap")) {
+	class My_Gmap {
+		/**
+		 * Fonction qui permet de créer la table mygmap dans la bd.
+		 */
+		function gmap_install() {
+			global $wpdb;
+			$table_site = $wpdb->prefix.'mygmap';
+			/* Vérifie si la table n'existe pas déjà dans la BD */
+			if($wpdb->get_var("SHOW TABLES LIKE '$table_site'")!=$table_site) {
+				$sql = "CREATE TABLE `$table_site` (
+					`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+					`titre` TEXT NOT NULL,
+					`longitude` TEXT NOT NULL,
+					`latitude` TEXT NOT NULL
+					)
+					ENGINE=MyISAM DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
+				";
+				require_once(ABSPATH.'wp-admin/includes/upgrade.php');
+				dbDelta($sql);
+			}
+		}
+		function gmap_uninstall() {
+
+		}
+		function init() {
+
+		}
+		function gmap_admin_page() {
+
+		}
+		function gmap_admin_header() {
+
+		}
+		function gmap_front_header() {
+
+		}
+		function gmap_shortcode() {
+
+		}
+	}
 }
-?>
+
+// hooks d'action
